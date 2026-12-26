@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ثبت حضور</title>
+<style>
+body{font-family:Tahoma,sans-serif;background:#eef4fb;margin:0;padding:20px;color:#1b2b40}
+main{max-width:420px;margin:30px auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 18px #0002;text-align:center}
+input,button{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px;margin-top:14px;border-radius:10px;border:1px solid #9bb}
+button{background:#1f7a4d;color:#fff;border:0;cursor:pointer}
+button:disabled{background:#999}
+#msg{margin-top:16px;line-height:2}
+</style>
+</head>
+<body>
+<main>
+  <h2>ثبت حضور روزانه</h2>
+  <p id="date"></p>
+  <input id="name" type="text" placeholder="نام و نام خانوادگی خود را بنویسید" autocomplete="name">
+  <button id="send">ثبت حضور ✅</button>
+  <div id="msg"></div>
+</main>
+<script>
+// ۱) «پیوند ازپیش‌تکمیل‌شده»ی فرم خود را اینجا بگذارید
+const PREFILLED = 'PASTE_LINK_HERE';
+
+const $ = id => document.getElementById(id);
+$('date').textContent = new Date().toLocaleDateString('fa-IR', {weekday:'long', day:'numeric', month:'long'});
+
+let action = '', entry = '';
+try {
+  const u = new URL(PREFILLED);
+  entry = [...u.searchParams.keys()].find(k => k.startsWith('entry.'));
+  if (u.hostname === 'docs.google.com' && entry)
+    action = u.origin + u.pathname.replace(/viewform$/, 'formResponse');
+} catch (e) {}
+if (!action) { $('msg').textContent = 'لینک فرم هنوز درست تنظیم نشده است.'; $('send').disabled = true; }
+
+$('send').onclick = async () => {
+  const name = $('name').value.trim().replace(/\s+/g, ' ');
+  if (!name) { $('msg').textContent = 'اول نام و نام خانوادگی خود را بنویس.'; return; }
+  $('send').disabled = true;
+  $('msg').textContent = 'در حال ارسال…';
+  try {
+    await fetch(action, {method:'POST', mode:'no-cors', body:new URLSearchParams({[entry]: name})});
+    $('msg').textContent = name + '، درخواست ثبت حضورت فرستاده شد.';
+  } catch (e) {
+    $('msg').textContent = 'ارسال نشد. اینترنت را بررسی و دوباره تلاش کن.';
+    $('send').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
